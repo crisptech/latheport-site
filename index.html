@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Latheport: convert, compress, edit or extract any file</title>
+<meta name="description" content="Drop a file in, pick a format, done. Latheport converts, compresses, edits and extracts, then checks the result. Free and open source, for Windows. By Crisp Tech.">
+<meta name="theme-color" content="#18181b">
+<link rel="canonical" href="https://latheport.crisptech.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://latheport.crisptech.dev/">
+<meta property="og:title" content="Latheport">
+<meta property="og:description" content="Drop a file. Pick a format. Done. Free and open source, for Windows.">
+<meta property="og:image" content="https://latheport.crisptech.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Latheport. Drop a file. Pick a format. Done. Convert, compress, edit or extract. Free and open source, for Windows.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@crisptechdev">
+<link rel="icon" href="assets/icon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/icon-96.png">
+<link rel="preload" href="assets/fonts/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter";src:url("assets/fonts/Inter-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+:root{
+  color-scheme:dark;
+  --bg:#18181b;--panel:#232326;--panel-2:#1e1e21;--line:#3f3f46;--line-soft:#2c2c31;
+  --white:#fafafa;--soft:#c4c4c6;--dim:#9a9aa1;
+  --orange:#f0915a;--orange-hi:#f6a172;--orange-deep:#c9552f;--chip:#3a2418;--green:#4ade80;
+  --display:"Inter","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --gutter:clamp(1rem,4vw,3rem);--max:1180px;--r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--soft);font:400 1.05rem/1.6 var(--body);overflow-x:hidden}
+::selection{background:var(--orange);color:#1c0f07}
+h1,h2,h3,.d{font-family:var(--display);font-weight:600;color:var(--white);letter-spacing:-.02em;line-height:1.08;margin:0}
+a{color:var(--orange);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:6px}
+img{max-width:100%;height:auto;display:block}
+button{font:inherit;color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+section{padding:clamp(3rem,6.5vw,5.5rem) 0;position:relative}
+h2{font-size:clamp(2rem,4.6vw,3.3rem);max-width:19ch}
+.lede{font-size:clamp(1.05rem,1.6vw,1.22rem);max-width:60ch;margin:1.1rem 0 0}
+.note{font-size:.88rem;color:var(--dim);margin:1.6rem 0 0;max-width:70ch}
+
+/* top bar */
+.nav{position:sticky;top:0;z-index:20;background:rgba(24,24,27,.94);border-bottom:1px solid var(--line-soft)}
+.nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1.5rem;height:64px}
+.brand{display:flex;align-items:center;gap:.7rem;justify-self:start;font:600 1.15rem/1 var(--display);color:var(--white);padding:.4rem 0}
+.brand:hover{text-decoration:none}
+.brand img{width:32px;height:32px;border-radius:8px}
+.nav nav{display:flex;align-items:center;gap:1.7rem;font:600 .92rem/1 var(--display)}
+.nav nav a{color:var(--soft);padding:.6rem 0}
+.nav nav a:hover{color:var(--white);text-decoration:none}
+.nav .btn{justify-self:end}
+@media(max-width:920px){.nav nav{display:none}.nav .wrap{grid-template-columns:1fr auto}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;font:600 1rem/1 var(--display);padding:.95rem 1.4rem;border-radius:12px;background:var(--orange);color:#1c0f07;border:0;cursor:pointer;transition:background-color .15s}
+.btn:hover{text-decoration:none;background:var(--orange-hi)}
+.btn:active{background:#e5814a}
+.btn.small{padding:.65rem 1rem;font-size:.9rem;border-radius:10px}
+.btn.ghost{background:transparent;color:var(--white);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--orange);background:rgba(240,145,90,.08)}
+
+/* hero */
+.hero{padding-top:clamp(2.5rem,6vw,5rem);background:radial-gradient(60% 70% at 18% 30%,rgba(201,85,47,.28),transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,4.5vw,4rem);align-items:center}
+.ver{font:600 .95rem/1.3 var(--display);color:var(--orange);margin:0}
+h1{font-size:clamp(2.5rem,5.4vw,4.1rem);margin-top:1rem}
+h1 span{display:block;white-space:nowrap}
+h1 .o{color:var(--orange)}
+.hero .lede{font-size:clamp(1.1rem,1.7vw,1.3rem)}
+.cta{display:flex;flex-wrap:wrap;gap:.9rem;align-items:center;margin-top:1.9rem}
+.meta{font:.85rem var(--mono);color:var(--dim);margin:1rem 0 0}
+figure{margin:0}
+figcaption{font-size:.85rem;color:var(--dim);margin-top:.7rem}
+.zoom{display:block;padding:0;border:1px solid var(--line);border-radius:14px;background:none;overflow:hidden;cursor:zoom-in;width:100%}
+.zoom img{width:100%}
+.hero .zoom{box-shadow:0 40px 80px -40px #000}
+@media(max-width:920px){.hero-grid{grid-template-columns:1fr}}
+
+/* formats + try it */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4.5rem);align-items:start;margin-top:2.6rem}
+.kinds{margin:0;display:grid;gap:.95rem}
+.kinds div{display:grid;grid-template-columns:8.5rem 1fr;gap:.8rem;align-items:baseline}
+.kinds dt{font:600 .95rem var(--display);color:var(--white)}
+.kinds dd{margin:0;font:.88rem/1.7 var(--mono);color:var(--soft)}
+@media(max-width:920px){.fgrid{grid-template-columns:1fr}}
+@media(max-width:480px){.kinds div{grid-template-columns:1fr;gap:.1rem}}
+
+.win{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.win-bar{display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;border-bottom:1px solid var(--line-soft);font:600 .9rem var(--display);color:var(--white)}
+.win-bar img{width:20px;height:20px;border-radius:5px}
+.win-body{padding:1.2rem}
+.lab{font:600 .85rem var(--display);color:var(--dim);margin:0 0 .5rem}
+.lab + .picks{margin-bottom:1rem}
+.picks{display:flex;flex-wrap:wrap;gap:.45rem;min-height:2.4rem;transition:opacity .18s}
+.picks button{font:600 .85rem/1 var(--display);padding:.62rem .85rem;border-radius:9px;border:1px solid var(--line-soft);background:var(--panel-2);color:var(--soft);cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.picks button:hover{border-color:var(--line);color:var(--white)}
+.picks button:active{background:#2c2c31}
+.picks button[aria-pressed=true]{background:var(--chip);color:var(--orange);border-color:transparent}
+.drop{border:1.5px dashed var(--line);border-radius:14px;padding:1.2rem 1rem;display:grid;place-items:center;min-height:84px;background:var(--panel-2);margin-bottom:1rem}
+.file{grid-area:1/1;display:flex;align-items:center;gap:.7rem;font:600 1rem var(--display);color:var(--white);transition:opacity .3s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.file .ext{font:600 .78rem/1 var(--display);background:#34343a;color:var(--soft);padding:.35rem .5rem;border-radius:6px}
+.file.res{opacity:0;transform:translateY(10px)}
+.file.res .ext{background:var(--chip);color:var(--orange)}
+.done .file.src{opacity:0;transform:translateY(-10px)}
+.done .file.res{opacity:1;transform:none}
+#demo.out .file.src,#demo.out #d-fmts{opacity:0}
+.go{position:relative;overflow:hidden;width:100%;margin-top:.2rem;border:0;border-radius:12px;padding:.9rem;background:var(--orange);color:#1c0f07;font:600 .95rem/1 var(--display);cursor:pointer;transition:background-color .15s}
+.go:hover{background:var(--orange-hi)}
+.go span{position:relative;z-index:1}
+.go::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.38);transform:scaleX(0);transform-origin:left}
+.run .go::after{transform:scaleX(1);transition:transform 1.1s cubic-bezier(.4,0,.2,1)}
+.done .go::after{transform:scaleX(1);opacity:0;transition:opacity .4s}
+.status{margin:.9rem 0 0;font-size:.92rem;min-height:3.2em;opacity:0;transition:opacity .35s}
+.done .status{opacity:1}
+.status b{color:var(--green);font-weight:600}
+
+/* what it does */
+.does{display:grid;grid-template-columns:1fr 1fr 22rem;gap:0 clamp(1.5rem,3vw,3rem);margin-top:2.6rem;align-items:start}
+.does > div{border-top:1px solid var(--line-soft);padding:1.3rem 0 1.5rem}
+.does h3{font-size:1.2rem;margin-bottom:.45rem}
+.does p{margin:0;font-size:.98rem}
+.does figure{grid-column:3;grid-row:1/span 4;padding-top:1.3rem;border-top:1px solid var(--line-soft)}
+.cli{font:.86rem/1.9 var(--mono)!important;color:var(--soft)}
+@media(max-width:1000px){.does{grid-template-columns:1fr 1fr}.does figure{grid-column:1/-1;grid-row:auto;max-width:22rem}}
+@media(max-width:620px){.does{grid-template-columns:1fr}}
+
+/* checked */
+.two{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(2rem,5vw,4rem);align-items:center}
+table{border-collapse:collapse;width:100%;margin-top:1.8rem;font-size:.95rem}
+th,td{text-align:left;padding:.7rem 0;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font:600 .95rem var(--display);color:var(--white);width:38%;padding-right:1rem}
+@media(max-width:920px){.two{grid-template-columns:1fr}}
+
+/* measured */
+.bars{display:grid;gap:2.1rem;margin-top:2.8rem}
+.bar h3{font-size:1.25rem;margin-bottom:.8rem;display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.bar h3 em{font-style:normal;color:var(--orange);font-size:1.6rem}
+.b{display:flex;align-items:center;gap:.8rem;margin:.35rem 0;font:.85rem var(--mono);color:var(--dim)}
+.b i{height:16px;border-radius:5px;background:#4a4a52;flex:none;width:calc(var(--w)*(100% - 20rem));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.b.new i{background:var(--orange)}
+.b.new{color:var(--white)}
+.js .bars:not(.in) .b i{width:0}
+@media(max-width:600px){.b{flex-direction:column;align-items:flex-start;gap:.3rem;margin:.6rem 0}.b i{height:12px;width:calc(var(--w)*100%)}}
+.sub{font-size:1.25rem;margin-top:3.5rem}
+.gone{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.2rem 0 0;padding:0;list-style:none}
+.gone li{border:1px solid var(--line-soft);border-radius:12px;padding:.8rem 1.1rem;background:var(--panel-2)}
+.gone b{display:block;font:600 1.05rem var(--display);color:var(--dim);text-decoration:line-through;text-decoration-color:var(--orange);text-decoration-thickness:2px}
+.gone small{font:.78rem var(--mono);color:var(--dim)}
+
+/* 2.0 */
+.next{text-align:center}
+.next .box{border:1px solid var(--line);border-radius:28px;padding:clamp(3rem,7vw,5.5rem) var(--gutter);background:radial-gradient(70% 120% at 50% 0%,rgba(201,85,47,.32),transparent 70%),var(--panel-2)}
+.next .big{font:600 clamp(5rem,17vw,12rem)/.9 var(--display);letter-spacing:-.05em;color:var(--orange);margin:0}
+.next h2{margin:1rem auto 0;max-width:none}
+.next p{max-width:46ch;margin:1rem auto 0}
+.next .cta{justify-content:center}
+
+/* download */
+.dl{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(2rem,5vw,4rem);align-items:center}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1.6rem}
+.sheet dl{margin:1.2rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.55rem 1rem;font:.85rem var(--mono)}
+.sheet dt{color:var(--dim)}
+.sheet dd{margin:0;color:var(--white);text-align:right;word-break:break-all}
+.sheet .btn{width:100%}
+ol.steps{padding:0;margin:1.8rem 0 0;list-style:none;counter-reset:s;display:grid;gap:.9rem}
+ol.steps li{counter-increment:s;display:flex;gap:1rem;align-items:baseline}
+ol.steps li::before{content:counter(s) ".";font:600 1rem var(--display);color:var(--orange);flex:none;width:1.2rem}
+code{font:.9em var(--mono);background:#2c2c31;padding:.1em .4em;border-radius:5px;color:var(--white)}
+@media(max-width:920px){.dl{grid-template-columns:1fr}}
+
+footer{border-top:1px solid var(--line-soft);padding:2.2rem 0 2.8rem;font-size:.92rem;color:var(--dim)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1.2rem 1.5rem;align-items:center;justify-content:space-between}
+.crisp{display:flex;align-items:center;gap:.7rem;color:var(--soft);font:600 .95rem var(--display);padding:.4rem 0}
+.crisp svg{width:30px;height:auto;aspect-ratio:534/479}
+footer nav{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}
+footer nav a{color:var(--soft);padding:.5rem 0}
+
+dialog#zoom{border:0;padding:0;background:transparent;max-width:min(96vw,1500px);max-height:94vh}
+dialog#zoom::backdrop{background:rgba(10,10,12,.9)}
+dialog#zoom img{max-width:100%;max-height:86vh;border-radius:14px;border:1px solid var(--line)}
+dialog#zoom form{display:flex;justify-content:flex-end;margin-bottom:.6rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon-96.png" width="32" height="32" alt="">Latheport</a>
+    <nav aria-label="Sections">
+      <a href="#formats">Formats</a>
+      <a href="#does">What it does</a>
+      <a href="#checked">Checked</a>
+      <a href="#measured">Measured</a>
+      <a href="https://github.com/puretechteam/Latheport">GitHub</a>
+    </nav>
+    <a class="btn small" href="https://github.com/puretechteam/Latheport/releases/download/v1.5.2/Latheport-1.5.2-windows.zip">Download</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="ver">1.5.2 is out. 2.0 is in the works.</p>
+      <h1><span>Drop a file.</span><span>Pick a format.</span><span class="o">Done.</span></h1>
+      <p class="lede">Latheport converts, compresses, edits and extracts almost any file, then opens the result and checks it against the original. Free and open source, for Windows.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/puretechteam/Latheport/releases/download/v1.5.2/Latheport-1.5.2-windows.zip">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn ghost" href="https://github.com/puretechteam/Latheport">See the source</a>
+      </div>
+      <p class="meta">79.5 MB zip · unzip and run · nothing to install · MIT</p>
+    </div>
+    <figure>
+      <button class="zoom" type="button" data-zoom="assets/editor.png" aria-label="Show the editor screenshot larger">
+        <img src="assets/editor.png" width="724" height="454" alt="Latheport's photo editor: a sunset photo captioned Golden hour, with the Adjust sliders for brightness, contrast, saturation, warmth and sharpness beside it">
+      </button>
+      <figcaption>The editor, built in. Crop, adjust, type, draw and hide, on pictures and video.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="formats">
+  <div class="wrap">
+    <h2>If it's a file, it probably opens.</h2>
+    <p class="lede">258 formats in and 166 out, counted at 1.5.0. When there's no direct conversion, Latheport chains the steps by itself.</p>
+    <div class="fgrid">
+      <div>
+        <div class="win" id="demo">
+          <div class="win-bar"><img src="assets/icon-96.png" width="20" height="20" alt="">How it goes</div>
+          <div class="win-body">
+            <p class="lab" id="l-file">1. Drop a file</p>
+            <div class="picks" id="d-files" role="group" aria-labelledby="l-file"></div>
+            <div class="drop"><div class="file src"><span class="ext" id="d-ext">PNG</span><span id="d-name">logo.png</span></div>
+              <div class="file res" aria-hidden="true"><span class="ext" id="d-oext"></span><span id="d-done"></span></div></div>
+            <p class="lab" id="l-fmt">2. Pick a format</p>
+            <div class="picks" id="d-fmts" role="group" aria-labelledby="l-fmt"></div>
+            <button class="go" id="d-go" type="button"><span>Convert</span></button>
+            <p class="status" id="d-status"><b id="d-saved"></b> <span id="d-note"></span></p>
+          </div>
+        </div>
+        <p class="note" style="margin-top:.9rem">A sketch of the flow, not the app itself. Nothing is uploaded. Where a note appears, it is the app's own wording.</p>
+      </div>
+      <dl class="kinds">
+        <div><dt>Pictures</dt><dd>png jpg webp gif heic avif psd svg tiff ico jxl, camera RAW</dd></div>
+        <div><dt>Video</dt><dd>mp4 mkv webm mov avi wmv, to gif or sound</dd></div>
+        <div><dt>Sound</dt><dd>mp3 wav flac ogg opus m4a aac</dd></div>
+        <div><dt>Documents</dt><dd>pdf docx xlsx pptx odt rtf md html tex</dd></div>
+        <div><dt>Ebooks, comics</dt><dd>epub mobi azw3 fb2 djvu cbz cbr</dd></div>
+        <div><dt>3D and CAD</dt><dd>stl obj glb fbx usd 3mf blend step iges dxf</dd></div>
+        <div><dt>Archives</dt><dd>zip 7z rar tar.gz iso wim cab dmg, disk images</dd></div>
+        <div><dt>Data</dt><dd>json yaml toml xml csv xlsx sqlite</dd></div>
+        <div><dt>And more</dt><dd>fonts, subtitles, mail, maps, contacts, DICOM scans</dd></div>
+      </dl>
+    </div>
+    <p class="note">Some kinds use a free outside engine that Latheport offers to install when a file first needs it: FFmpeg for sound and video, LibreOffice for Office documents, gmsh for STEP, IGES and BREP parts. The <a href="https://github.com/puretechteam/Latheport#what-it-handles">full list is in the README</a>.</p>
+  </div>
+</section>
+
+<section id="does">
+  <div class="wrap">
+    <h2>More than a converter.</h2>
+    <div class="does">
+      <div><h3>An editor for pictures and video</h3><p>Crop, straighten, adjust light and colour, type on the picture, draw arrows and numbered steps, hide a face or a password. Videos play with their sound on a timeline you can trim.</p></div>
+      <div><h3>PDF pages</h3><p>Every page as a picture. Drag them into order, turn them, take them out, join several PDFs or split one. Scans can be made searchable.</p></div>
+      <div><h3>3D preview</h3><p>Drop a model or a CAD part and turn it right in the window. Animated models play, rigged characters bend, textures and colours show.</p></div>
+      <div><h3>Archives, with care</h3><p>Makes and unpacks zip, 7z, rar, tar, iso and dozens more with no 7-Zip. Nothing lands outside the folder, and an archive that would fill the disk is stopped.</p></div>
+      <div><h3>Smart tools that stay on your PC</h3><p>Remove a background, upscale a picture, read the text in a photo or a scanned PDF, write subtitles from speech in 99 languages. Each is downloaded once after asking and runs on your computer. Nothing about you or your files is sent.</p></div>
+      <div><h3>Watch folders and right-click</h3><p>Point it at Downloads and anything that lands there is converted. Or right-click a file in Explorer to open, extract or view it.</p></div>
+      <div><h3>A command line too</h3><p class="cli">latheport photo.heic --to png<br>latheport issue1.cbr --to pdf<br>latheport clip.mov --to gif --plan</p></div>
+      <div><h3>Updates you can check</h3><p>One click, checked against the SHA-256 GitHub lists. Your old copy comes back by itself if the new one doesn't open.</p></div>
+      <figure>
+        <button class="zoom" type="button" data-zoom="assets/extracting_dark.png" aria-label="Show the extracting screenshot larger">
+          <img src="assets/extracting_dark.png" width="460" height="500" loading="lazy" alt="The Latheport window extracting a 100 MB 7z archive: the status line counts the megabytes unpacked so far, and Convert has become Cancel">
+        </button>
+        <figcaption>The main window, unpacking a 7z.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="checked">
+  <div class="wrap two">
+    <div>
+      <h2>It tells you what changed. And what couldn't be kept.</h2>
+      <p class="lede">After each conversion Latheport opens the result the way the next program would and compares what it can measure with the original. Only measured facts, never a score.</p>
+      <table>
+        <tr><th scope="row">Pictures</th><td>width, height, frames, transparency</td></tr>
+        <tr><th scope="row">PDF</th><td>pages</td></tr>
+        <tr><th scope="row">Sound and video</th><td>length, sound tracks, picture size, the loudness and file size you asked for</td></tr>
+        <tr><th scope="row">3D models</th><td>parts, triangles, size, animation, skeletons</td></tr>
+        <tr><th scope="row">Ebooks</th><td>words, within 3%</td></tr>
+      </table>
+    </div>
+    <button class="zoom" type="button" data-zoom="assets/after_converting_dark.png" aria-label="Show the conversion details screenshot larger">
+      <img src="assets/after_converting_dark.png" width="1072" height="548" loading="lazy" alt="After converting a two-part GLB model to STL: the status line says the parts were merged, and Details lists what STL couldn't keep and the checks: parts 2 to 1 as noted, triangles and size the same">
+    </button>
+  </div>
+</section>
+
+<section id="measured">
+  <div class="wrap">
+    <h2>Faster by doing it in-house.</h2>
+    <p class="lede">Release by release, the outside programs Latheport leaned on are replaced with Crisp Tech's own libraries, and only when the new way measures better.</p>
+    <div class="bars" id="bars">
+      <div class="bar"><h3>20 DjVu books to PDF <em>13.5x</em></h3>
+        <div class="b" style="--w:1"><i></i><span>388.8 s · through DjVuLibre</span></div>
+        <div class="b new" style="--w:.074"><i></i><span>28.9 s · through bookport</span></div></div>
+      <div class="bar"><h3>An EPUB to PDF <em>6.4x</em></h3>
+        <div class="b" style="--w:1"><i></i><span>8.91 s · through Calibre</span></div>
+        <div class="b new" style="--w:.157"><i></i><span>1.40 s · through bookport</span></div></div>
+      <div class="bar"><h3>187 MB packed into a 7z <em>5.4x</em></h3>
+        <div class="b" style="--w:1"><i></i><span>60.2 s · Latheport 1.5.0, one core</span></div>
+        <div class="b new" style="--w:.186"><i></i><span>11.2 s · Latheport 1.5.1, up to 8 cores</span></div></div>
+      <div class="bar"><h3>25 PostScript files to PDF <em>1.8x</em></h3>
+        <div class="b" style="--w:1"><i></i><span>4.94 s · ConvertAll 1.4.0</span></div>
+        <div class="b new" style="--w:.561"><i></i><span>2.77 s · Latheport 1.5.0</span></div></div>
+    </div>
+    <h3 class="sub">Eight programs it no longer needs</h3>
+    <ul class="gone">
+      <li><b>Blender</b><small>gone in 1.2.0 · 1 GB</small></li>
+      <li><b>Calibre</b><small>gone in 1.2.0 · 666.5 MB</small></li>
+      <li><b>7-Zip</b><small>gone in 1.3.0</small></li>
+      <li><b>PyMuPDF</b><small>gone in 1.3.0 · 37.7 MB</small></li>
+      <li><b>ImageMagick</b><small>gone in 1.4.0</small></li>
+      <li><b>Pandoc</b><small>gone in 1.4.0</small></li>
+      <li><b>DjVuLibre</b><small>gone in 1.4.0</small></li>
+      <li><b>Ghostscript</b><small>gone in 1.5.0 · 24 MB</small></li>
+    </ul>
+    <p class="note">Each figure is from the project's changelog and README, measured on one PC with the same files before and after. How each was taken is written up in the <a href="https://github.com/puretechteam/Latheport/blob/main/CHANGELOG.md">changelog</a>.</p>
+  </div>
+</section>
+
+<section class="next" id="next">
+  <div class="wrap">
+    <div class="box">
+      <p class="big">2.0</p>
+      <h2>The next one is big.</h2>
+      <p>Latheport 2.0 is being built now. It's taking a while on purpose. Follow along and be there when it lands.</p>
+      <div class="cta">
+        <a class="btn" href="https://x.com/crisptechdev">Follow @crisptechdev</a>
+        <a class="btn ghost" href="https://discord.gg/dRMRGCG9Fk">Join the Discord</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap dl">
+    <div>
+      <h2>Three steps. No installer.</h2>
+      <ol class="steps">
+        <li><span>Download the zip.</span></li>
+        <li><span>Unzip it anywhere you like.</span></li>
+        <li><span>Run <code>Latheport\Latheport.exe</code>.</span></li>
+      </ol>
+      <p class="note">Was ConvertAll until 1.5. Your settings, presets and watch folders come along by themselves the first time it opens.</p>
+    </div>
+    <div class="sheet">
+      <a class="btn" href="https://github.com/puretechteam/Latheport/releases/download/v1.5.2/Latheport-1.5.2-windows.zip">Download for Windows</a>
+      <dl>
+        <dt>File</dt><dd>Latheport-1.5.2-windows.zip</dd>
+        <dt>Size</dt><dd>79.5 MB</dd>
+        <dt>Version</dt><dd>1.5.2</dd>
+        <dt>Published</dt><dd>26 Nov 2026</dd>
+        <dt>SHA-256</dt><dd>7a6b518ce0bfa1669a4badced5a0a7afcebef9fd870b5ffb6647d7777ca939f2</dd>
+        <dt>Licence</dt><dd>MIT, free</dd>
+      </dl>
+      <p class="note" style="margin-top:1rem"><a href="https://github.com/puretechteam/Latheport/releases/tag/v1.5.2">Release notes on GitHub</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="crisp" href="https://crisptech.dev/">
+      <svg viewBox="370 303 534 479" aria-hidden="true"><defs>
+        <linearGradient id="pt-band" gradientUnits="userSpaceOnUse" x1="378" y1="311" x2="896" y2="586"><stop offset="0" stop-color="#0066FA"/><stop offset="0.45" stop-color="#0092F2"/><stop offset="0.75" stop-color="#0DBFE1"/><stop offset="1" stop-color="#20E090"/></linearGradient>
+        <linearGradient id="pt-stem" gradientUnits="userSpaceOnUse" x1="491" y1="422" x2="560" y2="774"><stop offset="0" stop-color="#0A84FF"/><stop offset="0.6" stop-color="#0090DC"/><stop offset="1" stop-color="#18D9A8"/></linearGradient></defs>
+        <g transform="translate(1274 0) scale(-1 1)"><path fill="url(#pt-band)" d="M378 311H758.5A137.5 137.5 0 0 1 758.5 586H594L674 502H759.5A56.5 56.5 0 0 0 759.5 389L466 393Z"/><path fill="#02131c" opacity="0.5" d="M766 389C800 392 846 426 861 470L815 462C818 428 801 396 766 389Z"/><path fill="url(#pt-stem)" d="M491 422L620 494C575 535 530 580 500 621H588V698L491 774Z"/></g>
+      </svg>
+      Latheport is made by Crisp Tech
+    </a>
+    <nav aria-label="Links">
+      <a href="https://crisptech.dev/">crisptech.dev</a>
+      <a href="https://github.com/puretechteam/Latheport">GitHub</a>
+      <a href="https://github.com/puretechteam/Latheport/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://discord.gg/dRMRGCG9Fk">Discord</a>
+      <a href="https://x.com/crisptechdev">X</a>
+    </nav>
+  </div>
+</footer>
+
+<dialog id="zoom" aria-label="Screenshot">
+  <form method="dialog"><button class="btn small ghost">Close</button></form>
+  <img src="" alt="">
+</dialog>
+
+<script>
+document.documentElement.classList.add("js");
+const $=id=>document.getElementById(id);
+// "How it goes": pick a file, pick a format, convert. It runs once when first seen, then waits for you.
+const demo=$("demo");
+const files=[
+  {label:"Picture",name:"logo",ext:"png",to:[["jpg","JPG has no transparency: see-through areas become white"],["webp"],["svg"],["pdf"]]},
+  {label:"Video",name:"talk",ext:"mov",to:[["mp4"],["gif"],["mp3"],["webm"]]},
+  {label:"Ebook",name:"novel",ext:"epub",to:[["pdf"],["mobi"],["docx"],["txt"]]},
+  {label:"3D model",name:"chair",ext:"glb",to:[["stl","STL holds one mesh: all parts are merged into one"],["obj"],["usdz"],["3mf"]]},
+  {label:"Archive",name:"backup",ext:"rar",to:[["7z"],["zip"],["tar.gz"]]}
+];
+let fi=0,ti=0,busy=null;
+const label=$("d-go").firstElementChild;
+const mk=(box,items,pick)=>box.replaceChildren(...items.map((t,i)=>{const b=document.createElement("button");
+  b.type="button";b.textContent=t;b.onclick=()=>{touched();pick(i)};return b}));
+const mark=(box,cur)=>[...box.children].forEach((b,i)=>b.setAttribute("aria-pressed",i===cur));
+function touched(){$("d-status").setAttribute("aria-live","polite")}
+function reset(){clearTimeout(busy);demo.classList.remove("run","done");label.textContent="Convert"}
+function fill(){const f=files[fi];$("d-name").textContent=f.name+"."+f.ext;$("d-ext").textContent=f.ext.toUpperCase();
+  mk($("d-fmts"),f.to.map(t=>t[0].toUpperCase()),setFmt);mark($("d-fmts"),ti)}
+function setFile(i){if(i===fi&&!demo.classList.contains("done"))return;fi=i;ti=0;reset();mark($("d-files"),fi);
+  demo.classList.add("out");setTimeout(()=>{fill();demo.classList.remove("out")},190)}
+function setFmt(i){ti=i;reset();mark($("d-fmts"),ti)}
+function convert(){const f=files[fi],t=f.to[ti];reset();void demo.offsetWidth;demo.classList.add("run");label.textContent="Converting";
+  busy=setTimeout(()=>{$("d-done").textContent=f.name+"."+t[0];$("d-oext").textContent=t[0].toUpperCase();
+    $("d-saved").textContent="Saved "+f.name+"."+t[0];$("d-note").textContent=t[1]||"";
+    demo.classList.remove("run");demo.classList.add("done");label.textContent="Convert"},1150)}
+mk($("d-files"),files.map(f=>f.label),setFile);mark($("d-files"),0);fill();
+$("d-go").onclick=()=>{touched();convert()};
+const once=new IntersectionObserver(es=>{if(es[0].isIntersecting){once.disconnect();convert()}},{threshold:.6});once.observe(demo);
+// the bars grow when they come into view
+const bars=$("bars");new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){bars.classList.add("in");o.disconnect()}},{threshold:.2}).observe(bars);
+// screenshots open larger
+const box=$("zoom");
+document.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{const i=box.querySelector("img");
+  i.src=b.dataset.zoom;i.alt=b.querySelector("img").alt;box.showModal()});
+box.onclick=e=>{if(e.target===box)box.close()};
+</script>
+</body>
+</html>
